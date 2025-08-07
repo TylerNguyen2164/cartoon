@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cartoon Boy with Eye-Following Effect</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .eye {
+            position: absolute;
+            width: 30px;
+            height: 30px;
+            background-color: white;
+            border-radius: 50%;
+            border: 2px solid #333;
+            overflow: hidden;
+        }
+        
+        .pupil {
+            position: absolute;
+            width: 15px;
+            height: 15px;
+            background-color: #333;
+            border-radius: 50%;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            transition: all 0.1s ease-out;
+        }
+        
+        .face {
+            position: relative;
+            width: 200px;
+            height: 250px;
+            background-color: #FFD699;
+            border-radius: 100px 100px 80px 80px;
+            margin: 50px auto;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+        
+        .hair {
+            position: absolute;
+            width: 220px;
+            height: 100px;
+            background-color: #5D4037;
+            border-radius: 110px 110px 0 0;
+            top: -30px;
+            left: -10px;
+        }
+        
+        .mouth {
+            position: absolute;
+            width: 60px;
+            height: 20px;
+            background-color: #FF8A65;
+            border-radius: 0 0 30px 30px;
+            bottom: 50px;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+        
+        .body {
+            width: 150px;
+            height: 120px;
+            background-color: #4CAF50;
+            border-radius: 20px;
+            margin: -20px auto 0;
+            position: relative;
+        }
+        
+        .arm {
+            position: absolute;
+            width: 40px;
+            height: 100px;
+            background-color: #FFD699;
+            border-radius: 20px;
+        }
+        
+        .arm.left {
+            left: -30px;
+            top: 30px;
+            transform: rotate(20deg);
+        }
+        
+        .arm.right {
+            right: -30px;
+            top: 30px;
+            transform: rotate(-20deg);
+        }
+        
+        .leg {
+            position: absolute;
+            width: 50px;
+            height: 80px;
+            background-color: #FFD699;
+            border-radius: 0 0 20px 20px;
+            bottom: -80px;
+        }
+        
+        .leg.left {
+            left: 25px;
+        }
+        
+        .leg.right {
+            right: 25px;
+        }
+        
+        @media (max-width: 640px) {
+            .face {
+                width: 150px;
+                height: 180px;
+                border-radius: 75px 75px 60px 60px;
+            }
+            
+            .hair {
+                width: 170px;
+                height: 80px;
+                top: -25px;
+                left: -10px;
+            }
+            
+            .eye {
+                width: 20px;
+                height: 20px;
+            }
+            
+            .pupil {
+                width: 10px;
+                height: 10px;
+            }
+            
+            .mouth {
+                width: 40px;
+                height: 15px;
+                bottom: 40px;
+            }
+            
+            .body {
+                width: 120px;
+                height: 100px;
+            }
+        }
+    </style>
+</head>
+<body class="bg-blue-100 min-h-screen flex flex-col items-center justify-center">
+    <div class="character-container relative">
+        <!-- Hair -->
+        <div class="hair"></div>
+        
+        <!-- Face -->
+        <div class="face">
+            <!-- Left Eye -->
+            <div class="eye" style="top: 80px; left: 50px;">
+                <div class="pupil" id="left-pupil"></div>
+            </div>
+            
+            <!-- Right Eye -->
+            <div class="eye" style="top: 80px; right: 50px;">
+                <div class="pupil" id="right-pupil"></div>
+            </div>
+            
+            <!-- Mouth -->
+            <div class="mouth"></div>
+        </div>
+        
+        <!-- Body -->
+        <div class="body">
+            <div class="arm left"></div>
+            <div class="arm right"></div>
+            <div class="leg left"></div>
+            <div class="leg right"></div>
+        </div>
+    </div>
+    
+    <div class="mt-8 text-center">
+        <h1 class="text-2xl font-bold text-gray-800 mb-2">Cartoon Boy</h1>
+        <p class="text-gray-600">Move your mouse around to see his eyes follow you!</p>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const leftPupil = document.getElementById('left-pupil');
+            const rightPupil = document.getElementById('right-pupil');
+            const face = document.querySelector('.face');
+            
+            // Get face position
+            const faceRect = face.getBoundingClientRect();
+            const faceCenterX = faceRect.left + faceRect.width / 2;
+            const faceCenterY = faceRect.top + faceRect.height / 2;
+            
+            // Eye positions (relative to face)
+            const leftEyeX = faceRect.left + 50 + 15; // 50 is left position, 15 is half pupil width
+            const leftEyeY = faceRect.top + 80 + 15;
+            const rightEyeX = faceRect.left + faceRect.width - 50 - 15;
+            const rightEyeY = faceRect.top + 80 + 15;
+            
+            document.addEventListener('mousemove', function(e) {
+                // Calculate angle between mouse and each eye
+                const angleLeft = Math.atan2(e.clientY - leftEyeY, e.clientX - leftEyeX);
+                const angleRight = Math.atan2(e.clientY - rightEyeY, e.clientX - rightEyeX);
+                
+                // Calculate distance (limit pupil movement within eye)
+                const distanceLeft = Math.min(
+                    Math.sqrt(Math.pow(e.clientX - leftEyeX, 2) + Math.pow(e.clientY - leftEyeY, 2)) / 20, 
+                    5
+                );
+                
+                const distanceRight = Math.min(
+                    Math.sqrt(Math.pow(e.clientX - rightEyeX, 2) + Math.pow(e.clientY - rightEyeY, 2)) / 20, 
+                    5
+                );
+                
+                // Calculate new pupil position
+                const leftPupilX = Math.cos(angleLeft) * distanceLeft;
+                const leftPupilY = Math.sin(angleLeft) * distanceLeft;
+                
+                const rightPupilX = Math.cos(angleRight) * distanceRight;
+                const rightPupilY = Math.sin(angleRight) * distanceRight;
+                
+                // Apply transformation
+                leftPupil.style.transform = `translate(calc(-50% + ${leftPupilX}px), calc(-50% + ${leftPupilY}px))`;
+                rightPupil.style.transform = `translate(calc(-50% + ${rightPupilX}px), calc(-50% + ${rightPupilY}px))`;
+            });
+            
+            // Reset eyes when mouse leaves window
+            document.addEventListener('mouseout', function() {
+                leftPupil.style.transform = 'translate(-50%, -50%)';
+                rightPupil.style.transform = 'translate(-50%, -50%)';
+            });
+        });
+    </script>
+</body>
+</html>
